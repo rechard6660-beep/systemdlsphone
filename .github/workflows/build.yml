@@ -1,0 +1,38 @@
+name: Build SystemDLC
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Unzip sources
+        run: |
+          unzip "SystemSRC 1.21.11.zip" -d src_dir
+          cd src_dir
+          ls -la
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Grant execute permission
+        run: chmod +x gradlew
+        working-directory: src_dir
+
+      - name: Build with Gradle
+        run: ./gradlew build --no-daemon
+        working-directory: src_dir
+
+      - name: Upload jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: systemdlc-jar
+          path: src_dir/build/libs/*.jar
