@@ -35,6 +35,13 @@ jobs:
           DIR=$(dirname "$GRADLEW")
           echo "dir=$DIR" >> $GITHUB_OUTPUT
 
+      - name: Fix gradle.properties
+        run: |
+          if [ -f gradle.properties ]; then
+            sed -i '/org.gradle.java.home/d' gradle.properties
+          fi
+        working-directory: ${{ steps.findroot.outputs.dir }}
+
       - name: Grant execute permission
         run: chmod +x gradlew
         working-directory: ${{ steps.findroot.outputs.dir }}
